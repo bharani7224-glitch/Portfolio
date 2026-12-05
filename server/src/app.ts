@@ -55,15 +55,22 @@ app.use(
 
 // Environment-Aware CORS Allowlist
 export function getAllowedOrigins(isProduction = ENV.IS_PRODUCTION, frontendOrigin = ENV.FRONTEND_ORIGIN): string[] {
+  const configuredOrigins = frontendOrigin
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
   if (isProduction) {
-    return [frontendOrigin].filter(Boolean);
+    return configuredOrigins;
   }
-  return [
-    frontendOrigin,
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-    'http://localhost:3000',
-  ].filter(Boolean);
+  return Array.from(
+    new Set([
+      ...configuredOrigins,
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+      'http://localhost:3000',
+    ])
+  );
 }
 
 const allowedOrigins = getAllowedOrigins();
