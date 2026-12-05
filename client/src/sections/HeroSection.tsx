@@ -136,6 +136,7 @@ export const HeroSection: React.FC = () => {
 
               <a
                 href={PORTFOLIO_DATA.profile.resumeUrl}
+                download="Bharani_Resume.pdf"
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn-secondary"
