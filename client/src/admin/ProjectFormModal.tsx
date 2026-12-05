@@ -328,9 +328,15 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 >
-                  <option value="frontend">Frontend</option>
+                  <option value="professional">Professional Project</option>
+                  <option value="internship">Internship Project</option>
+                  <option value="personal">Personal Project</option>
+                  <option value="experimental">Experimental / Creative</option>
+                  <option value="mobile">Mobile Application</option>
+                  <option value="developer-tool">Developer Tool</option>
                   <option value="fullstack">Full Stack</option>
                   <option value="systems">Systems & Backend</option>
+                  <option value="frontend">Frontend</option>
                 </select>
               </div>
 

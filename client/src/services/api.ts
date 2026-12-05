@@ -106,11 +106,13 @@ export interface AdminProjectsResponse extends PaginatedResponse<ProjectDto> {
 }
 
 export const publicApi = {
-  getProjects: async (params?: { category?: string; tag?: string; search?: string }) => {
+  getProjects: async (params?: { category?: string; tag?: string; search?: string; page?: number; pageSize?: number }) => {
     const query = new URLSearchParams();
     if (params?.category && params.category !== 'all') query.set('category', params.category);
     if (params?.tag) query.set('tag', params.tag);
     if (params?.search) query.set('search', params.search);
+    if (params?.page) query.set('page', String(params.page));
+    if (params?.pageSize) query.set('pageSize', String(params.pageSize));
 
     const queryString = query.toString() ? `?${query.toString()}` : '';
     return request<PaginatedResponse<ProjectDto>>(`/api/v1/projects${queryString}`);

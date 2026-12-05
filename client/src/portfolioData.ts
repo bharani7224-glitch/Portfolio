@@ -26,7 +26,7 @@ export interface ProjectEntry {
   title: string;
   shortDesc: string;
   longDesc: string;
-  category: 'frontend' | 'fullstack' | 'systems';
+  category: string;
   categoryLabel?: string;
   tags: string[];
   features: string[];
@@ -34,6 +34,7 @@ export interface ProjectEntry {
   githubUrl?: string;
   highlights: string;
   hasShine?: boolean;
+  isInDevelopment?: boolean;
 }
 
 export interface ServiceEntry {

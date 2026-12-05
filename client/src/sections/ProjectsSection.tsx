@@ -9,19 +9,50 @@ import './ProjectsSection.css';
 
 const FILTERS = [
   { key: 'all', label: 'ALL DEPLOYMENTS', index: '[00]' },
-  { key: 'fullstack', label: 'FULL STACK', index: '[01]' },
-  { key: 'systems', label: 'SYSTEMS & OCR', index: '[02]' },
-  { key: 'frontend', label: 'CLIENT FRONTEND', index: '[03]' },
+  { key: 'professional', label: 'PROFESSIONAL', index: '[01]' },
+  { key: 'internship', label: 'INTERNSHIP', index: '[02]' },
+  { key: 'personal', label: 'PERSONAL', index: '[03]' },
+  { key: 'experimental', label: 'EXPERIMENTAL', index: '[04]' },
+  { key: 'mobile', label: 'MOBILE', index: '[05]' },
+  { key: 'developer-tool', label: 'DEVELOPER TOOLS', index: '[06]' },
 ] as const;
 
+type FilterKey = (typeof FILTERS)[number]['key'];
+
+const CATEGORY_LABELS: Record<string, string> = {
+  professional: 'PROFESSIONAL',
+  internship: 'INTERNSHIP',
+  personal: 'PERSONAL',
+  experimental: 'EXPERIMENTAL',
+  mobile: 'MOBILE',
+  'developer-tool': 'DEVELOPER TOOL',
+  fullstack: 'FULL STACK',
+  systems: 'SYSTEMS & OCR',
+  frontend: 'CLIENT FRONTEND',
+};
+
 function mapDtoToProjectEntry(dto: ProjectDto): ProjectEntry {
+  const categoryKey = (dto.category || 'professional').toLowerCase();
+  const categoryLabel = CATEGORY_LABELS[categoryKey] || categoryKey.toUpperCase();
+  const isInDevelopment =
+    /\bin development\b/i.test(dto.shortDescription) ||
+    /\bin development\b/i.test(dto.description);
+
+  const highlights = isInDevelopment
+    ? dto.featured
+      ? `FEATURED // ${categoryLabel} // IN DEVELOPMENT`
+      : `${categoryLabel} // IN DEVELOPMENT`
+    : dto.featured
+      ? `FEATURED // ${categoryLabel}`
+      : categoryLabel;
+
   return {
     id: dto.id,
     title: dto.title,
     shortDesc: dto.shortDescription,
     longDesc: dto.description,
-    category: (dto.category === 'frontend' || dto.category === 'systems' ? dto.category : 'fullstack') as ProjectEntry['category'],
-    categoryLabel: dto.category ? dto.category.toUpperCase() : 'FULL STACK',
+    category: categoryKey,
+    categoryLabel,
     tags: dto.technologies || [],
     features: [
       dto.shortDescription,
@@ -29,13 +60,14 @@ function mapDtoToProjectEntry(dto: ProjectDto): ProjectEntry {
     ].filter(Boolean),
     demoUrl: dto.liveDemoUrl || undefined,
     githubUrl: dto.githubUrl || undefined,
-    highlights: dto.featured ? 'FEATURED DEPLOYMENT' : (dto.category || 'SYSTEM').toUpperCase(),
+    highlights,
     hasShine: dto.featured,
+    isInDevelopment,
   };
 }
 
 export const ProjectsSection: React.FC = () => {
-  const [filter, setFilter] = useState<'all' | 'frontend' | 'fullstack' | 'systems'>('all');
+  const [filter, setFilter] = useState<FilterKey>('all');
   const [selected, setSelected] = useState<ProjectEntry | null>(null);
 
   // API State
@@ -46,7 +78,7 @@ export const ProjectsSection: React.FC = () => {
     let isMounted = true;
 
     publicApi
-      .getProjects()
+      .getProjects({ pageSize: 50 })
       .then((res) => {
         if (!isMounted) return;
         if (res.data && res.data.length > 0) {
@@ -152,7 +184,9 @@ export const ProjectsSection: React.FC = () => {
                   </div>
 
                   <div className="col-title">
-                    <div className="ledger-category-tag">{project.highlights}</div>
+                    <div className="ledger-category-tag">
+                      {project.highlights}
+                    </div>
                     <h3 className="ledger-title">{project.title}</h3>
                   </div>
 
@@ -196,7 +230,7 @@ export const ProjectsSection: React.FC = () => {
             <div className="swiss-modal-header">
               <div>
                 <span className="mono-tag active">
-                  <span className="status-indicator" /> SYSTEM AUDIT RECORD
+                  <span className="status-indicator" /> {selected.highlights}
                 </span>
                 <h3 className="swiss-modal-title">{selected.title}</h3>
               </div>

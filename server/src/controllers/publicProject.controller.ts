@@ -36,7 +36,7 @@ export async function listPublicProjects(req: Request, res: Response, next: Next
 
     const [projects, total] = await Promise.all([
       Project.find(query)
-        .sort({ displayOrder: 1, createdAt: -1 })
+        .sort({ featured: -1, displayOrder: 1, createdAt: -1 })
         .skip(skip)
         .limit(limit)
         .select('-__v')
